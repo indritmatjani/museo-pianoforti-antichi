@@ -1,0 +1,15 @@
+# ambiente virtuale e file generati da Python
+venv/
+__pycache__/
+.pytest_cache/
+
+# il database si ricrea da solo al primo avvio
+*.db
+
+# impostazioni personali dell'editor
+.vscode/
+
+# file di lavoro personali, non fanno parte del progetto
+CLAUDE.md
+GUIDA.md
+.claude/
