@@ -1,4 +1,4 @@
-# connessione al DB con sqlite e creazione delle tabelle 
+# connessione al DB con sqlite e creazione delle tabelle + inserimento dati di esempio
 
 import sqlite3
 from pathlib import Path
@@ -13,8 +13,11 @@ def connetti():
     return db
 
 def crea_database():
+    from dati_esempio import inserisci_dati_di_esempio
     db = connetti()
     db.executescript((CARTELLA / "schema.sql").read_text(encoding="utf-8"))
+    if db.execute("select count(*) from eventi").fetchone()[0] == 0:
+        inserisci_dati_di_esempio(db)
     db.commit()
     db.close()
 
