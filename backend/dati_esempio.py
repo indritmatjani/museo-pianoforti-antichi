@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 
 #pianoforti: nome, costruttore, anno, periodo, provenienza, note
-PIANOFORTI = [
+STRUMENTI = [
     ("Pantalon", "Anonimo", 1775, "seconda metà del Settecento", "Austria", None),
     ("Pianoforte (attribuito)", "Anton Walter", 1800, "fine XVIII - inizio XIX secolo", "Austria", None),
     ("Pianoforte", "Joachim Ehlers", 1818, "1818-1820", "Austria",
@@ -42,7 +42,7 @@ PRENOTAZIONI =  [
 def inserisci_dati_di_esempio(db):
     db.executemany(
         "insert into strumenti (nome, costruttore, anno, datazione, paese, descrizione) values (?, ?, ?, ?, ?, ?)",
-        PIANOFORTI)
+        STRUMENTI)
 
     oggi = date.today()
     for giorni, titolo, tipo, descrizione, ora, durata, capienza in EVENTI:
