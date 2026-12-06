@@ -1,12 +1,52 @@
 #server per le API del museo
 # avvio dalla cartella backend: .\venv\Scripts\python -m uvicorn main:app --reload
 
-from fastapi import FastAPI 
+import secrets
+from pydantic import BaseModel, Field
+from fastapi import FastAPI, HTTPException
 from datetime import date
-from database import connetti, crea_database 
+from database import connetti, crea_database
 
 crea_database()
 app = FastAPI(title="Museo di pianoforti antichi")
+
+# dati del modulo di prenotazione, li controlla pydantic
+class NuovaPrenotazione(BaseModel):
+    evento_id: int = Field(..., description="ID dell'evento a cui si vuole prenotare")
+    nome: str = Field(max_length=80, min_length=2, description="Nome del partecipante")
+    email: str = Field(max_length=120,pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$", description="Email del partecipante")
+    persone: int = Field(..., ge=1,le=6, description="Numero di persone per la prenotazione")
+    note: str = Field(max_length=200, default="", description="Note aggiuntive per la prenotazione")
+    consenso: bool = Field(..., description="Accettazione della privacy policy")
+
+
+@app.post("/api/prenotazioni", status_code=201)
+def prenota(dati: NuovaPrenotazione):
+    if not dati.consenso:
+        raise HTTPException(status_code=400, detail="Devi accettare la privacy policy per prenotare")
+    db = connetti()
+    try:
+        # blocca il db finchè non ho finito, cosi non c'è overbooking
+        db.execute("BEGIN IMMEDIATE")
+        evento = db.execute("select * from eventi where id = ?", (dati.evento_id,)).fetchone()
+        prenotati = db.execute("select coalesce(sum(persone),0) from prenotazioni where evento_id = ? and stato in ('confermata', 'presente')", (dati.evento_id,)).fetchone()[0]
+        if not evento:
+            raise HTTPException(status_code=404, detail="Evento non trovato")
+        if evento["data"] < date.today().isoformat():
+            raise HTTPException(status_code=400, detail="Evento già passato, non è possibile prenotare")
+        posti_liberi = evento["capienza"] - prenotati
+        if posti_liberi < dati.persone:
+            raise HTTPException(status_code=409, detail=f"Non ci sono abbastanza posti liberi per {dati.persone} persone. Posti liberi: {posti_liberi}")
+        # codice tipo ARQ-4F7K2, senza 0 O 1 I che si confondono
+        codice = "ARQ-" + "".join(secrets.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(5))
+        db.execute("insert into prenotazioni (codice, evento_id, nome, email, persone, note) values (?,?,?,?,?,?)", (codice, dati.evento_id, dati.nome.strip(), dati.email.strip().lower(), dati.persone, dati.note.strip()))
+        db.commit()
+        return {"codice": codice, "titolo": evento["titolo"], "data": evento["data"], "ora": evento["ora"]}
+    finally:
+        db.close()
+
+
+
 
 @app.get("/api/strumenti")
 def leggi_strumenti():

@@ -8,8 +8,3 @@ __pycache__/
 
 # impostazioni personali dell'editor
 .vscode/
-
-# file di lavoro personali, non fanno parte del progetto
-CLAUDE.md
-GUIDA.md
-.claude/
