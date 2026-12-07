@@ -106,3 +106,10 @@ def annulla_prenotazione(dati: codiceEmail):
         return {"message": "Prenotazione annullata con successo"}
     finally:
         db.close()
+
+
+#feedback
+
+class NuovoFeedback(codiceEmail):
+    voto: int = Field(..., ge=1, le=5, description="Voto da 1 a 5")
+    commento: str = Field(max_length=500, default="", description="Commento opzionale")
