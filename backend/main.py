@@ -70,3 +70,20 @@ def leggi_eventi():
     """, (oggi,)).fetchall()
     db.close()
     return [dict(e) for e in eventi]
+
+
+
+#ricerca evento per codice prenotazione e email
+
+class codiceEmail(BaseModel):
+    codice: str = Field(max_length=20, description="Codice della prenotazione")
+    email: str = Field(max_length=120,pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$", description="Email del partecipante")
+
+@app.post("/api/prenotazioni/ricerca")
+def ricerca_prenotazione(dati: codiceEmail):
+    db = connetti()
+    prenotazione = db.execute("select p.*, e.titolo, e.data, e.ora from prenotazioni p join eventi e on p.evento_id = e.id where p.codice = ? and p.email = ?", (dati.codice.strip().upper(), dati.email.strip().lower())).fetchone()
+    db.close()
+    if not prenotazione:
+        raise HTTPException(status_code=404, detail="Prenotazione non trovata")
+    return dict(prenotazione)
