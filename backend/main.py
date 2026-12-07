@@ -87,3 +87,22 @@ def ricerca_prenotazione(dati: codiceEmail):
     if not prenotazione:
         raise HTTPException(status_code=404, detail="Prenotazione non trovata")
     return dict(prenotazione)
+
+#prenotazione annulla
+
+@app.post("/api/prenotazioni/annulla")
+def annulla_prenotazione(dati: codiceEmail):
+    db = connetti()
+    try:
+        prenotazione = db.execute("select p.*, e.data from prenotazioni p inner join eventi e on p.evento_id = e.id where p.codice = ? and p.email = ?", (dati.codice.strip().upper(), dati.email.strip().lower())).fetchone()
+        if not prenotazione:
+            raise HTTPException(status_code=404, detail="Prenotazione non trovata")
+        if prenotazione["stato"] != "confermata":
+            raise HTTPException(status_code=409, detail="Prenotazione non può essere annullata, stato: " + prenotazione["stato"])
+        if prenotazione["data"] < date.today().isoformat():
+            raise HTTPException(status_code=400, detail="Prenotazione non può essere annullata, evento già passato")
+        db.execute("update prenotazioni set stato = 'annullata' where id = ?", (prenotazione["id"],))
+        db.commit()
+        return {"message": "Prenotazione annullata con successo"}
+    finally:
+        db.close()
