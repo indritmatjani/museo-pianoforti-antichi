@@ -113,3 +113,20 @@ def annulla_prenotazione(dati: codiceEmail):
 class NuovoFeedback(codiceEmail):
     voto: int = Field(..., ge=1, le=5, description="Voto da 1 a 5")
     commento: str = Field(max_length=500, default="", description="Commento opzionale")
+
+@app.post("/api/feedback", status_code=201)
+def aggiungi_feedback(dati: NuovoFeedback):
+    db = connetti()
+    try:
+        prenotazione = db.execute("select id,stato from prenotazioni where codice = ? and email = ?", (dati.codice.strip().upper(), dati.email.strip().lower())).fetchone()
+        if not prenotazione:
+            raise HTTPException(status_code=404, detail="Prenotazione non trovata")
+        if prenotazione["stato"] != "presente":
+            raise HTTPException(status_code=409, detail="Prenotazione non può essere valutata, stato: " + prenotazione["stato"])
+        if db.execute("select * from feedback where prenotazione_id = ?", (prenotazione["id"],)).fetchone():
+            raise HTTPException(status_code=409, detail="Feedback già inviato per questa prenotazione")
+        db.execute("insert into feedback (prenotazione_id, voto, commento) values (?, ?, ?)", (prenotazione["id"], dati.voto, dati.commento.strip()))
+        db.commit()
+        return {"message": "Feedback aggiunto con successo"}
+    finally:
+        db.close()
