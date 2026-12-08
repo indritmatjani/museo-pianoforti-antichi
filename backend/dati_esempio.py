@@ -2,6 +2,8 @@
 #i dati dei pianoforti vengono presi dal sito della fondazione https://www.fondazionemusicale.it/museo/museo-di-pianoforti-antichi/
 #eventi, prenotazioni e utenti sono inventati per provare il sito
 
+
+from sicurezza import hash_password
 from datetime import date, timedelta
 
 
@@ -58,8 +60,8 @@ def inserisci_dati_di_esempio(db):
     db.execute("insert into feedback (prenotazione_id, voto, commento) values (1, 5, ?)",
                ("Visita molto interessante, si sente la differenza tra gli strumenti.",))
 
-    # password provvisoria: al passo D1 verrà salvata come hash
+    # utenti di prova, la password si salva come hash
     db.execute("insert into utenti_staff (nome, email, password_hash, ruolo) values (?, ?, ?, ?)",
-               ("Marta Zanon", "responsabile@museo.test", "da-sostituire", "responsabile"))
+               ("Marta Zanon", "responsabile@museo.test", hash_password("responsabile123"), "responsabile"))
     db.execute("insert into utenti_staff (nome, email, password_hash, ruolo) values (?, ?, ?, ?)",
-               ("Nicola Ferro", "accoglienza@museo.test", "da-sostituire", "operatore"))
+               ("Nicola Ferro", "accoglienza@museo.test", hash_password("operatore123"), "operatore"))
