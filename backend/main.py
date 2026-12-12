@@ -3,7 +3,8 @@
 
 import secrets
 from pydantic import BaseModel, Field
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Depends
+from sicurezza import password_corretta, crea_sessione, utente_collegato
 from datetime import date
 from database import connetti, crea_database
 
@@ -128,5 +129,40 @@ def aggiungi_feedback(dati: NuovoFeedback):
         db.execute("insert into feedback (prenotazione_id, voto, commento) values (?, ?, ?)", (prenotazione["id"], dati.voto, dati.commento.strip()))
         db.commit()
         return {"message": "Feedback aggiunto con successo"}
+    finally:
+        db.close()
+
+#login staff    
+
+class Login(BaseModel):
+    email: str = Field(max_length=120,pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$", description="Email dello staff")
+    password: str = Field(min_length=6, max_length=100, description="Password dello staff")
+
+
+
+#endpoint per login staff
+
+@app.post("/api/login")
+def login(dati: Login):
+    db = connetti()
+    try:
+        utente = db.execute("select * from utenti_staff where email = ?", (dati.email.strip().lower(),)).fetchone()
+        if not utente or not password_corretta(dati.password, utente["password_hash"]):
+            raise HTTPException(status_code=401, detail="Email o password errati")
+        token = crea_sessione(db, utente["id"])
+        db.commit()
+        return {"token": token, "nome": utente["nome"], "ruolo": utente["ruolo"]}
+    finally:
+        db.close()
+
+#endpoint per logout staff
+
+@app.post("/api/logout")
+def logout(utente=Depends(utente_collegato)):
+    db = connetti()
+    try:
+        db.execute("delete from sessioni where utente_id = ?", (utente["id"],))
+        db.commit()
+        return {"message": "Logout effettuato con successo"}
     finally:
         db.close()
