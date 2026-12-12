@@ -166,3 +166,56 @@ def logout(utente=Depends(utente_collegato)):
         return {"message": "Logout effettuato con successo"}
     finally:
         db.close()
+
+#area staff
+
+@app.get("/api/staff/prenotazioni")
+def prenotazioni_di_oggi(utente= Depends(utente_collegato)):
+    db = connetti()
+    oggi = date.today().isoformat()
+    prenotazioni = db.execute("select p.*, e.titolo, e.data, e.ora from prenotazioni p inner join eventi e on p.evento_id = e.id where e.data = ? order by e.ora, p.nome", (oggi,)).fetchall()
+    db.close()
+    return [dict(p) for p in prenotazioni]
+
+#check-in prenotazione
+@app.post("/api/staff/prenotazioni/{prenotazione_id}/checkin")
+def checkin_prenotazione(prenotazione_id: int, utente=Depends(utente_collegato)):
+    db = connetti()
+    try:
+        prenotazione = db.execute("select p.*, e.data from prenotazioni p inner join eventi e on p.evento_id = e.id where p.id = ?", (prenotazione_id,)).fetchone()
+        if not prenotazione:
+            raise HTTPException(status_code=404, detail="Prenotazione non trovata")
+        if prenotazione["stato"] != "confermata":
+            raise HTTPException(status_code=409, detail="Prenotazione non può essere registrata come presente, stato: " + prenotazione["stato"])
+        if prenotazione["data"] != date.today().isoformat():
+            raise HTTPException(status_code=400, detail="Prenotazione non può essere registrata come presente, evento non è oggi")
+        db.execute("update prenotazioni set stato = 'presente' where id = ?", (prenotazione_id,))
+        db.commit()
+        return {"message": "Check-in effettuato con successo"}
+    finally:
+        db.close()
+
+#creazione eventi
+
+class NuovoEvento(BaseModel):
+    titolo: str = Field(min_length=3, max_length=100, description="Titolo dell'evento")
+    tipo: str = Field(pattern=r"^(visita|concerto)$", description="visita o concerto")
+    descrizione: str = Field(max_length=400, default="", description="Descrizione opzionale")
+    data: date
+    ora: str = Field(pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$", description="Ora nel formato hh:mm")
+    durata_minuti: int = Field(default=60, ge=15, le=480, description="Durata in minuti")
+    capienza: int = Field(..., ge=1, le=200, description="Numero massimo di persone")
+
+@app.post("/api/staff/eventi", status_code=201)
+def crea_evento(evento: NuovoEvento, utente=Depends(utente_collegato)):
+    if utente["ruolo"] != "responsabile":
+        raise HTTPException(status_code=403, detail="Non hai i permessi per creare eventi")
+    if evento.data < date.today():
+        raise HTTPException(status_code=400, detail="La data dell'evento non può essere prima della data odierna")
+    db = connetti()
+    try:
+        db.execute("insert into eventi (titolo, tipo, descrizione, data, ora, durata_minuti, capienza) values (?, ?, ?, ?, ?, ?, ?)", (evento.titolo.strip(), evento.tipo, evento.descrizione.strip(), evento.data.isoformat(), evento.ora, evento.durata_minuti, evento.capienza))
+        db.commit()
+        return {"message": "Evento creato con successo"}
+    finally:
+        db.close()
