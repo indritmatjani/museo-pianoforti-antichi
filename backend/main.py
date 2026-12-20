@@ -4,6 +4,7 @@
 import secrets
 from pydantic import BaseModel, Field
 from fastapi import FastAPI, HTTPException, Depends
+from fastapi.staticfiles import StaticFiles
 from sicurezza import password_corretta, crea_sessione, utente_collegato
 from datetime import date
 from database import connetti, crea_database
@@ -234,3 +235,10 @@ def statistiche(utente=Depends(utente_collegato)):
     db.close()
     return {"prenotazioni": prenotazioni, "presenze": presenze, "disdette": disdette, "voto_medio": voto_medio}
 
+
+
+
+
+
+#collegamento con il frontend
+app.mount("/", StaticFiles(directory="../frontend", html=True))
