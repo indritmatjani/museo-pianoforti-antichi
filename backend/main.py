@@ -219,3 +219,18 @@ def crea_evento(evento: NuovoEvento, utente=Depends(utente_collegato)):
         return {"message": "Evento creato con successo"}
     finally:
         db.close()
+
+
+#statistiche feedback
+@app.get("/api/staff/statistiche")
+def statistiche(utente=Depends(utente_collegato)):
+    if utente["ruolo"] != "responsabile":
+        raise HTTPException(status_code=403, detail="Non hai i permessi per visualizzare le statistiche")
+    db = connetti()
+    prenotazioni = db.execute("select count(*) from prenotazioni").fetchone()[0]
+    presenze = db.execute("select count(*) from prenotazioni where stato = 'presente'").fetchone()[0]
+    disdette = db.execute("select count(*) from prenotazioni where stato = 'annullata'").fetchone()[0]
+    voto_medio = db.execute("select round(avg(voto),2) from feedback").fetchone()[0]
+    db.close()
+    return {"prenotazioni": prenotazioni, "presenze": presenze, "disdette": disdette, "voto_medio": voto_medio}
+
