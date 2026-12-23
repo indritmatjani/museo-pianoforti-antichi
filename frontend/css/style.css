@@ -102,3 +102,23 @@ footer {
 .riquadro h2 {
   margin-top: 0;
 }
+
+/*schede*/
+.griglia {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px;
+}
+.scheda {
+  background: white;
+  border-top: 6px solid #8c1c2b;
+  border-radius: 4px;
+  padding: 20px;
+}
+.scheda h3 {
+  margin-top: 0;
+}
+.costruttore {
+  font-weight: bold;
+  color: #8c1c2b;
+}
