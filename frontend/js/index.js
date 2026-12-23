@@ -1,4 +1,4 @@
-//chiamata al server e ritorno dati 
+//chiamata al server e ritorno dati
 async function chiamaApi(indirizzo, metodo = "GET", dati = null) {
   const opzioni = { method: metodo, headers: {} };
   if (dati) {
