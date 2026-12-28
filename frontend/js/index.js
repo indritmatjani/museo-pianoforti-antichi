@@ -5,6 +5,11 @@ async function chiamaApi(indirizzo, metodo = "GET", dati = null) {
     opzioni.headers["Content-Type"] = "application/json";
     opzioni.body = JSON.stringify(dati);
   }
+  // se lo staff ha fatto il login, manda anche il token
+  const token = sessionStorage.getItem("token");
+  if (token) {
+    opzioni.headers["Authorization"] = "Bearer " + token;
+  }
   const risposta = await fetch(indirizzo, opzioni);
   const risultato = await risposta.json();
   if (!risposta.ok) {

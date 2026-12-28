@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Area staff - Museo di Pianoforti Antichi</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header>
+      <a href="index.html" class="logo">Museo di Pianoforti Antichi</a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="collezione.html">Collezione</a>
+        <a href="eventi.html">Visite e Concerti</a>
+        <a href="prenotazione.html">La mia prenotazione</a>
+        <a class="attiva" href="login.html">Login</a>
+      </nav>
+    </header>
+    <main>
+      <h1>Area staff</h1>
+      <section class="riquadro" id="accesso">
+        <h2>Login</h2>
+        <form id="form-login">
+          <label for="email">Email</label>
+          <input type="email" id="email" maxlength="120" required />
+
+          <label for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            minlength="6"
+            maxlength="100"
+            required
+          />
+
+          <button type="submit" class="pulsante">Entra</button>
+        </form>
+        <div id="esito"></div>
+      </section>
+
+      <div id="area-staff" hidden>
+        <p>Collegato come <strong id="utente"></strong></p>
+        <button type="button" class="pulsante" onclick="esci()">Esci</button>
+      </div>
+    </main>
+    <footer>
+      <p>Villa Centanin, via degli Ulivi 12, Arquà Petrarca (PD)</p>
+      <p>
+        Prototipo didattico, non è il sito ufficiale del museo. Eventi,
+        prenotazioni e contenuti sono dati di prova.
+      </p>
+    </footer>
+    <script src="js/index.js"></script>
+    <script src="js/login.js"></script>
+  </body>
+</html>
