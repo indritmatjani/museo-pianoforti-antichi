@@ -4,6 +4,13 @@ function mostraArea() {
   document.getElementById("accesso").hidden = token !== null;
   document.getElementById("area-staff").hidden = token === null;
   if (token) {
+    caricaPrenotazioni();
+    // il modulo dei nuovi eventi lo vede solo il responsabile
+    document.getElementById("solo-responsabile").hidden =
+      sessionStorage.getItem("ruolo") !== "responsabile";
+    if (sessionStorage.getItem("ruolo") === "responsabile") {
+      caricaStatistiche();
+    }
     document.getElementById("utente").textContent =
       sessionStorage.getItem("nome") +
       " (" +
@@ -41,7 +48,8 @@ async function esci() {
     console.log("Sessione già scaduta");
   }
   sessionStorage.clear();
-  mostraArea();
+  // ricarica la pagina, cosi non restano i nomi dei visitatori
+  location.reload();
 }
 
 document.getElementById("form-login").addEventListener("submit", entra);

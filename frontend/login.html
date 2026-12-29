@@ -42,6 +42,63 @@
       <div id="area-staff" hidden>
         <p>Collegato come <strong id="utente"></strong></p>
         <button type="button" class="pulsante" onclick="esci()">Esci</button>
+
+        <h2>Prenotazioni di oggi</h2>
+        <div id="prenotazioni" class="griglia"></div>
+
+        <section class="riquadro" id="solo-responsabile" hidden>
+          <h2>Nuovo evento</h2>
+          <h2>Statistiche</h2>
+          <div id="statistiche"></div>
+          <form id="form-evento">
+            <label for="titolo">Titolo</label>
+            <input
+              type="text"
+              id="titolo"
+              minlength="3"
+              maxlength="100"
+              required
+            />
+
+            <label for="tipo">Tipo</label>
+            <select id="tipo" required>
+              <option value="visita">Visita guidata</option>
+              <option value="concerto">Concerto</option>
+            </select>
+
+            <label for="descrizione">Descrizione (facoltativa)</label>
+            <textarea id="descrizione" maxlength="400"></textarea>
+
+            <label for="data">Data</label>
+            <input type="date" id="data" required />
+
+            <label for="ora">Ora</label>
+            <input type="time" id="ora" required />
+
+            <label for="durata">Durata in minuti</label>
+            <input
+              type="number"
+              id="durata"
+              min="15"
+              max="480"
+              value="60"
+              required
+            />
+
+            <label for="capienza">Posti</label>
+            <input
+              type="number"
+              id="capienza"
+              min="1"
+              max="200"
+              value="20"
+              required
+            />
+
+            <button type="submit" class="pulsante">Crea l'evento</button>
+          </form>
+          <div id="esito-evento"></div>
+        </section>
       </div>
     </main>
     <footer>
@@ -52,6 +109,7 @@
       </p>
     </footer>
     <script src="js/index.js"></script>
+    <script src="js/staff.js"></script>
     <script src="js/login.js"></script>
   </body>
 </html>
