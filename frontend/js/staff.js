@@ -42,6 +42,9 @@ async function checkin(id) {
     alert(errore.message);
   }
   caricaPrenotazioni();
+  if (sessionStorage.getItem("ruolo") === "responsabile") {
+    caricaStatistiche();
+  }
 }
 
 // nuovo evento, solo per il responsabile
